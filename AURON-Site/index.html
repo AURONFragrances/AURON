@@ -973,15 +973,10 @@
                 <div class="group border border-auron-border bg-auron-ivory rounded-sm p-6 space-y-6 hover:border-auron-bronze transition-all shadow-sm flex flex-col justify-between">
                     <div class="space-y-4">
                         <div class="img-placeholder aspect-[4/5] rounded-sm border border-auron-border/80 p-4 flex flex-col justify-between">
-	
+	${prod.imgPath
     ? `
         <div class="visual-block w-full flex flex-col items-center text-[9px] font-mono text-auron-muted group-hover:scale-105 transition-transform">
-            <img
-                src="${prod.imgPath}"
-                alt="${prod.title}"
-                loading="lazy"
-                class="w-auto h-auto object-contain mx-auto"
-            />
+   
            
         </div>
     `
