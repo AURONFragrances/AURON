@@ -10,7 +10,9 @@ const FRAGRANCES = {
   'auron-03': 'N° 03 PINK PEPPER',
   'auron-04': 'N° 04 SERENE GREEN',
   'auron-05': 'N° 05 OCTOBER 27',
-  'auron-06': 'N° 06 OUT OF LUCK'
+  'auron-06': 'N° 06 OUT OF LUCK',
+  'auron-07': 'N° 07 CAFÉ NOIR',
+  'auron-08': 'N° 08 FOR YOU, ALWAYS'
 };
 const SIZES = {
   '15ml': { label: '15 mL', cents: 1700 },
