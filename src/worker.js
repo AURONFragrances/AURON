@@ -19,7 +19,7 @@ const SIZES = {
   '30ml': { label: '30 mL', cents: 3000 }
 };
 const SHIPPING_CENTS = 1000;   // flat $10 shipping (taxable)
-const TAX_PERCENT = '6';       // sales tax
+const TAX_PERCENT = '7';       // sales tax
 const PICKUP_NOTE = 'You will receive an email to discuss a time and location for local pick up.';
 
 const json = (obj, status = 200) =>
