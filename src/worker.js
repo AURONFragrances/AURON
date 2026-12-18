@@ -18,6 +18,7 @@ const SIZES = {
   '15ml': { label: '15 mL', cents: 1700 },
   '30ml': { label: '30 mL', cents: 3000 }
 };
+const SAMPLER_CENTS = 4500;       // 4-piece sampler price in cents; must match index.html
 const SHIPPING_CENTS = 1000;   // flat $10 shipping (taxable)
 const TAX_PERCENT = '7';       // sales tax
 const PICKUP_NOTE = 'You will receive an email to discuss a time and location for local pick up.';
@@ -43,6 +44,20 @@ async function handleCheckout(request, env, origin) {
   const items = Array.isArray(body.items) ? body.items : [];
   const line_items = [];
   for (const it of items) {
+    if (it.id === 'sampler-4') {
+      const picks = String(it.size).split('+');
+      const count = Number.parseInt(it.qty, 10);
+      if (!SAMPLER_CENTS || picks.length !== 4 || !picks.every(p => FRAGRANCES[p]) || !(count >= 1 && count <= 10)) {
+        return json({ error: 'Invalid cart' }, 400);
+      }
+      line_items.push({
+        name: '4-Piece Sampler Gift Set',
+        note: picks.map(p => FRAGRANCES[p]).join(', '),
+        quantity: String(count),
+        base_price_money: { amount: SAMPLER_CENTS, currency: 'USD' }
+      });
+      continue;
+    }
     const name = FRAGRANCES[it.id];
     const size = SIZES[it.size];
     const qty = Number.parseInt(it.qty, 10);

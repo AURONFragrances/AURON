@@ -1043,7 +1043,7 @@
                         </button>
                     </div>
                 </div>
-            `).join('');
+            `).join('') + samplerCardHTML();
         }
 
         // Product Modal Logic
@@ -1312,6 +1312,37 @@
     </div>
 
     <!-- ========================================== -->
+    <!-- MODAL: PICK YOUR SCENTS (SAMPLER)          -->
+    <!-- ========================================== -->
+    <div id="samplerModal" class="fixed inset-0 z-50 modal-backdrop hidden flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
+        <div class="bg-auron-ivory border border-auron-border rounded-sm max-w-2xl w-full p-6 sm:p-8 relative shadow-2xl space-y-6 my-8 max-h-[90vh] overflow-y-auto">
+            <button onclick="closeSamplerModal()" class="absolute top-4 right-4 text-auron-muted hover:text-auron-charcoal text-xl p-2" aria-label="Close modal">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <div class="space-y-1 border-b border-auron-border pb-4">
+                <span class="text-xs font-mono uppercase tracking-[0.25em] text-auron-bronze font-semibold">4-Piece Sampler</span>
+                <h2 class="text-3xl font-bold tracking-swiss-tight text-auron-charcoal">Pick Your Scents</h2>
+                <div class="flex justify-between text-sm font-mono text-auron-charcoal font-semibold pt-1">
+                    <span id="samplerPrice"></span>
+                    <span id="samplerCount" class="text-auron-muted font-normal"></span>
+                </div>
+            </div>
+            <div>
+                <h4 class="text-xs font-mono uppercase tracking-wider text-auron-bronze mb-2">Your Set (tap to remove)</h4>
+                <div id="samplerSlots" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+            </div>
+            <div>
+                <h4 class="text-xs font-mono uppercase tracking-wider text-auron-bronze mb-2">Choose Four (repeats allowed)</h4>
+                <div id="samplerOptions" class="grid grid-cols-2 gap-2"></div>
+            </div>
+            <div class="pt-4 border-t border-auron-border flex gap-3 justify-between items-center">
+                <button onclick="closeSamplerModal()" class="text-xs uppercase font-mono text-auron-muted hover:text-auron-charcoal">CANCEL</button>
+                <button id="samplerAddBtn" onclick="addSampler()" class="bg-auron-charcoal text-auron-ivory hover:bg-auron-bronze text-xs uppercase tracking-widest font-semibold px-6 py-3 rounded-sm transition-colors">ADD SET TO CART</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
     <!-- MODAL 2: PHOTOGRAPHY SPEC GUIDE MODAL      -->
     <!-- ========================================== -->
     <div id="photoGuideModal" class="fixed inset-0 z-50 modal-backdrop hidden flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
@@ -1363,7 +1394,7 @@
                 <div class="text-xs font-mono space-y-1 pt-1">
                     <div class="flex justify-between"><span>Subtotal</span><span id="cartSubtotal">$0.00</span></div>
                     <div class="flex justify-between"><span>Shipping</span><span id="cartShipping">$0.00</span></div>
-                    <div class="flex justify-between"><span>Tax (6%)</span><span id="cartTax">$0.00</span></div>
+                    <div class="flex justify-between"><span>Tax (7%)</span><span id="cartTax">$0.00</span></div>
                     <div class="flex justify-between font-semibold uppercase tracking-wider pt-1 border-t border-auron-border"><span>Total</span><span id="cartTotal">$0.00</span></div>
                 </div>
                 <p id="cartMsg" class="text-xs text-red-700 font-mono"></p>
@@ -1382,7 +1413,7 @@
             { id: '30ml', label: '30 mL', cents: 3000 }
         ];
         const SHIPPING_CENTS = 1000;
-        const TAX_RATE = 0.07;
+        const TAX_RATE = 0.06;
         const CART_KEY = 'auron_cart_v2';
         const CHECKOUT_ENDPOINT = '/api/checkout';
         let cart = [];
@@ -1390,8 +1421,85 @@
         let modalProductId = null;
         const selectedSize = {};
 
+        // ---- 4-piece sampler ----
+        const SAMPLER = {
+            id: 'sampler-4',
+            title: '4-PIECE SAMPLER',
+            subtitle: 'Gift Set',
+            story: 'Choose any four of our 10mL fragrances and give them as a beautiful set.',
+            imgPath: 'images/Prod_Sampler.webp', // <- change to your picture's file name
+            cents: 4500                        // <- price in cents, e.g. 2500 = $25.00
+        };
+        let samplerPicks = [];
+        const samplerName = id => (PRODUCTS.find(p => p.id === id) || {}).title;
+
+        function samplerCardHTML() {
+            if (!SAMPLER.cents) return ''; // hidden until a price is set
+            return `
+                <div class="group border border-auron-border bg-auron-ivory rounded-sm p-6 space-y-6 hover:border-auron-bronze transition-all shadow-sm flex flex-col justify-between">
+                    <div class="space-y-4">
+                        <div class="img-placeholder aspect-[4/5] rounded-sm border border-auron-border/80 p-4 flex flex-col justify-between">
+                            <div class="visual-block w-full flex flex-col items-center group-hover:scale-105 transition-transform">
+                                <img src="${SAMPLER.imgPath}" alt="${SAMPLER.title}" loading="lazy" class="w-auto h-auto object-contain mx-auto">
+                            </div>
+                        </div>
+                        <div>
+                            <span class="text-[10px] font-mono uppercase tracking-widest text-auron-bronze font-semibold">${SAMPLER.subtitle}</span>
+                            <h3 class="text-2xl font-bold tracking-tight text-auron-charcoal mt-1">${SAMPLER.title}</h3>
+                            <p class="text-xs text-auron-muted mt-2 line-clamp-2 leading-relaxed">${SAMPLER.story}</p>
+                        </div>
+                    </div>
+                    <div class="pt-4 border-t border-auron-border space-y-3">
+                        <div class="text-[11px] font-mono text-auron-charcoal">Four fragrances of your choice · ${money(SAMPLER.cents)}</div>
+                        <button onclick="openSamplerModal()" class="w-full bg-auron-charcoal text-auron-ivory hover:bg-auron-bronze text-xs uppercase tracking-widest font-semibold py-3 rounded-sm transition-colors">
+                            PICK YOUR SCENTS &rarr;
+                        </button>
+                    </div>
+                </div>`;
+        }
+
+        function openSamplerModal() {
+            renderSamplerModal();
+            document.getElementById('samplerModal').classList.remove('hidden');
+        }
+        function closeSamplerModal() {
+            document.getElementById('samplerModal').classList.add('hidden');
+        }
+        function pickScent(id) {
+            if (samplerPicks.length < 4) { samplerPicks.push(id); renderSamplerModal(); }
+        }
+        function clearScent(n) {
+            samplerPicks.splice(n, 1); renderSamplerModal();
+        }
+        function renderSamplerModal() {
+            const full = samplerPicks.length === 4;
+            document.getElementById('samplerSlots').innerHTML = [0, 1, 2, 3].map(n => samplerPicks[n]
+                ? `<button type="button" onclick="clearScent(${n})" class="border border-auron-bronze bg-auron-cream text-auron-charcoal text-[11px] font-mono py-3 px-2 rounded-sm hover:bg-white transition-colors" aria-label="Remove ${samplerName(samplerPicks[n])}">${n + 1}. ${samplerName(samplerPicks[n])} &times;</button>`
+                : `<div class="border border-dashed border-auron-border text-auron-muted text-[11px] font-mono py-3 px-2 rounded-sm text-center">${n + 1}. choose</div>`
+            ).join('');
+            document.getElementById('samplerOptions').innerHTML = PRODUCTS.map(p => `
+                <button type="button" ${full ? 'disabled' : ''} onclick="pickScent('${p.id}')" class="text-left border border-auron-border rounded-sm p-3 ${full ? 'opacity-40 cursor-not-allowed' : 'hover:border-auron-bronze'} transition-colors">
+                    <span class="block text-xs font-bold tracking-tight text-auron-charcoal">${p.title}</span>
+                    <span class="block text-[10px] font-mono uppercase tracking-wider text-auron-bronze mt-1">${p.subtitle}</span>
+                </button>`).join('');
+            document.getElementById('samplerCount').textContent = `${samplerPicks.length} of 4 chosen`;
+            document.getElementById('samplerPrice').textContent = money(SAMPLER.cents);
+            const add = document.getElementById('samplerAddBtn');
+            add.disabled = !full;
+            add.classList.toggle('opacity-40', !full);
+            add.classList.toggle('cursor-not-allowed', !full);
+        }
+        function addSampler() {
+            if (samplerPicks.length !== 4) return;
+            addToCart(SAMPLER.id, [...samplerPicks].sort().join('+'));
+            samplerPicks = [];
+            closeSamplerModal();
+        }
+
         const money = cents => '$' + (cents / 100).toFixed(2);
-        const sizeOf = id => SIZES.find(s => s.id === id);
+        const sizeOf = id => SIZES.find(s => s.id === id) || (String(id).includes('+')
+            ? { id, label: String(id).split('+').map(samplerName).join(', '), cents: SAMPLER.cents }
+            : undefined);
 
         function sizePickerHTML(id, ctx) {
             const sel = selectedSize[id] || '30ml';
@@ -1411,7 +1519,7 @@
             try {
                 const parsed = JSON.parse(localStorage.getItem(CART_KEY) || '[]');
                 cart = Array.isArray(parsed)
-                    ? parsed.filter(i => PRODUCTS.some(p => p.id === i.id) && sizeOf(i.size) && i.qty > 0)
+                    ? parsed.filter(i => (i.id === SAMPLER.id ? SAMPLER.cents && String(i.size).split('+').every(samplerName) : PRODUCTS.some(p => p.id === i.id)) && sizeOf(i.size) && i.qty > 0)
                     : [];
             } catch (e) { cart = []; }
         }
@@ -1457,7 +1565,7 @@
             document.getElementById('deliveryPicker').innerHTML = opt('ship', 'Ship · $10') + opt('pickup', 'Local pickup · Free');
 
             document.getElementById('cartItems').innerHTML = cart.length ? cart.map(i => {
-                const p = PRODUCTS.find(x => x.id === i.id);
+                const p = PRODUCTS.find(x => x.id === i.id) || SAMPLER;
                 const s = sizeOf(i.size);
                 return `
                 <div class="py-4 flex gap-4 items-center">
